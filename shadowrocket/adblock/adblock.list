@@ -400,6 +400,7 @@ DOMAIN-SUFFIX,aaxads.com
 DOMAIN-SUFFIX,abtest-ch.snssdk.com
 DOMAIN-SUFFIX,ad-api.4pyun.com
 DOMAIN-SUFFIX,ad-cdn.qingting.fm
+DOMAIN-SUFFIX,ad-cdn.qtfm.cn
 DOMAIN,ad-channel.diwodiwo.xyz
 DOMAIN-SUFFIX,ad-cmp.hismarttv.com
 DOMAIN-SUFFIX,ad-delivery.net
@@ -434,6 +435,7 @@ DOMAIN-SUFFIX,ad.mi.com
 DOMAIN-SUFFIX,ad.mobile.youku.com
 DOMAIN-SUFFIX,ad.qingting.fm
 DOMAIN-SUFFIX,ad.qq.com
+DOMAIN-SUFFIX,ad.qtfm.cn
 DOMAIN-SUFFIX,ad.sina.com.cn
 DOMAIN-SUFFIX,ad.tencentmusic.com
 DOMAIN-SUFFIX,ad.toutiao.com
@@ -494,6 +496,8 @@ DOMAIN-SUFFIX,adivery.ir
 DOMAIN-SUFFIX,adjust.cn
 DOMAIN-SUFFIX,adjust.world
 DOMAIN-SUFFIX,adks.hpplay.cn
+DOMAIN-SUFFIX,adlaunch.qingting.fm
+DOMAIN-SUFFIX,adlaunch.qtfm.cn
 DOMAIN-SUFFIX,adlink-api.huan.tv
 DOMAIN-SUFFIX,adlog.vivo.com.cn
 DOMAIN-SUFFIX,adm.funshion.com
@@ -907,6 +911,7 @@ DOMAIN-SUFFIX,dm.toutiao.com
 DOMAIN-SUFFIX,domain.aishengji.com
 DOMAIN-SUFFIX,doubleclick.cn
 DOMAIN-SUFFIX,doubleclick.com
+DOMAIN-SUFFIX,download.changhong.upgrade2.huan.tv
 DOMAIN-SUFFIX,downloadxml.changhong.upgrade2.huan.tv
 DOMAIN-SUFFIX,dsp.fcbox.com
 DOMAIN-SUFFIX,dsplog-adnet.vivo.com.cn
@@ -1186,6 +1191,7 @@ DOMAIN-SUFFIX,logwebs.kugou.com
 DOMAIN-SUFFIX,lookup.api.bsb.baidu.com
 DOMAIN,loyalnost-adv.ozon.ru
 DOMAIN-SUFFIX,lstat.youku.com
+DOMAIN-SUFFIX,lu.sogou.com
 DOMAIN-SUFFIX,luimg.baidu.com
 DOMAIN-SUFFIX,m-adash.m.taobao.com
 DOMAIN-SUFFIX,m.ad.zhangyue.com
