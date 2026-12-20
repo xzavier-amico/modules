@@ -163,14 +163,14 @@ scriptings:
   - http_response:
       name: "weibo.splash"
       match: "^https?:\\/\\/(?:(?:sdk|wb)app|bootpreload)\\.uve\\.weibo\\.com\\/(?:interface\\/sdk\\/sdkad\\.php|wbapplua\\/wbpullad\\.lua|preload\\/get_ad|v\\d+\\/ad\\/preload)"
-      script_url: "https://raw.githubusercontent.com/xzavier-amico/modules/master/egern/weibo/js/weibo_clean.js?v=20261124-2"
+      script_url: "https://raw.githubusercontent.com/xzavier-amico/modules/master/egern/weibo/js/weibo_clean.js?v=20261220-1"
       body_required: true
       max_size: 8388608
       timeout: 20
   - http_response:
       name: "weibo.clean"
       match: "^https?:\\/\\/(?:[\\w-]+\\.)?(?:api|m|mapi)\\.weibo\\.c(?:n|om)\\/2\\/(?:push\\/active|client\\/|checkin\\/show|ug\\/checkin\\/stream|statuses\\/|groups\\/(?:timeline|allgroups\\/v2)|video\\/|comments\\/(?:build_comments|mix_comments)|search\\/|searchall|flowpage|flowlist|container\\/|page|cardlist|profile\\/|users\\/show|direct_messages\\/user_list|messageflow\\/notice|!\\/huati\\/discovery_home_bottom_channels)"
-      script_url: "https://raw.githubusercontent.com/xzavier-amico/modules/master/egern/weibo/js/weibo_clean.js?v=20261124-2"
+      script_url: "https://raw.githubusercontent.com/xzavier-amico/modules/master/egern/weibo/js/weibo_clean.js?v=20261220-1"
       body_required: true
       max_size: 8388608
       timeout: 20

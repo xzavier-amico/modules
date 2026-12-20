@@ -36,8 +36,10 @@ env_schema:
 scriptings:
   - http_response:
       name: "emby.unlock"
-      match: "^https?:\\/\\/(?:www\\.)?mb3admin\\.com\\/"
-      script_url: "https://raw.githubusercontent.com/xzavier-amico/modules/master/egern/emby/js/emby_unlock.js"
+      match: "(?i)^https?:\\/\\/(?:www\\.)?mb3admin\\.com\\/"
+      script_url: "https://raw.githubusercontent.com/xzavier-amico/modules/master/egern/emby/js/emby_unlock.js?v=20261220-1"
+      body_required: true
+      max_size: 1048576
       timeout: 10
 
 mitm:

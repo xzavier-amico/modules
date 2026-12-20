@@ -33,13 +33,13 @@ scriptings:
   - http_request:
       name: "xiaohongshu.probe.url"
       match: "^https?:\\/\\/[a-z0-9.-]+\\.xiaohongshu\\.com\\/"
-      script_url: "https://raw.githubusercontent.com/xzavier-amico/modules/master/egern/xiaohongshu/js/xiaohongshu_probe.js?v=20261115-1"
+      script_url: "https://raw.githubusercontent.com/xzavier-amico/modules/master/egern/xiaohongshu/js/xiaohongshu_probe.js?v=20261220-1"
       timeout: 10
   # 响应阶段读 body 记结构。
   - http_response:
       name: "xiaohongshu.probe.json"
       match: "^https?:\\/\\/[a-z0-9.-]+\\.xiaohongshu\\.com\\/(?:api|fe_api)\\/"
-      script_url: "https://raw.githubusercontent.com/xzavier-amico/modules/master/egern/xiaohongshu/js/xiaohongshu_probe.js?v=20261115-1"
+      script_url: "https://raw.githubusercontent.com/xzavier-amico/modules/master/egern/xiaohongshu/js/xiaohongshu_probe.js?v=20261220-1"
       body_required: true
       max_size: 8388608
       timeout: 20

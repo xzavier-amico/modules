@@ -99,7 +99,7 @@ scriptings:
   - http_response:
       name: "zhihu.clean"
       match: "^https?:\\/\\/(?:api|www|m|page-info|appcloud2|m-cloud)\\.zhihu\\.com\\/(?:v\\d+\\/config|api\\/cloud\\/config\\/all|commercial_api\\/(?:app|ad)_float_layer|(?:v\\d+\\/|feed\\/)?(?:preload-)?topstory\\/(?:recommend[\\w-]*|hot-lists|feed)|preload-topstory|moments(?:_v\\d+)?|feed\\/render\\/tab\\/config|root\\/tab|bazaar\\/vip_tab\\/header|(?:api\\/v\\d+\\/|v\\d+\\/)?(?:questions\\/\\d+(?:\\/(?:answers|feeds))?|answers|articles|comment(?:_v\\d+|s)|search)|next-(?:bff|data|render))(?:[/?]|$)"
-      script_url: "https://raw.githubusercontent.com/xzavier-amico/modules/master/egern/zhihu/js/zhihu_clean.js?v=20261124-2"
+      script_url: "https://raw.githubusercontent.com/xzavier-amico/modules/master/egern/zhihu/js/zhihu_clean.js?v=20261220-1"
       body_required: true
       max_size: 8388608
       timeout: 20

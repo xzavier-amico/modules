@@ -6,6 +6,8 @@
 
 const ENV_BODY_BINARY = true;
 
+const ENV_READ_REQ_BODY = false;
+
 //=====================================================================================
 // Egern 原生模式适配层
 //
@@ -22,33 +24,51 @@ export default async function (ctx) {
   const plainHeaders = (headers) => {
     const out = {};
     if (!headers) return out;
-    if ("function" == typeof headers.forEach) {
-      headers.forEach((value, key) => {
-        out[key] = value;
-      });
+    const keys = Object.keys(headers);
+    if (keys.length) {
+      for (const key of keys) {
+        const value = headers[key];
+        out[key] = Array.isArray(value) ? value.slice() : value;
+      }
       return out;
     }
-    for (const key of Object.keys(headers)) out[key] = headers[key];
+    if ("function" == typeof headers.forEach) {
+      headers.forEach((value, key) => {
+        const next = Array.isArray(value) ? value.slice() : value;
+        if (Object.prototype.hasOwnProperty.call(out, key)) {
+          out[key] = Array.isArray(out[key]) ? out[key].concat(next) : [out[key], next];
+        } else {
+          out[key] = next;
+        }
+      });
+    }
     return out;
   };
 
   // ctx 的 body 是只能读一次的流，先整体读出来交给兼容代码按字符串 / 字节处理。
-  // 文本脚本按字符串给 body，protobuf / 二进制脚本给字节。
-  // 构建时按目标注入 ENV_BODY_BINARY。
+  // 文本脚本按字符串给 body，protobuf / 二进制脚本给字节；放行时交回原始字节，
+  // 避免非 UTF-8 响应被解码后再写回导致损坏。
+  // 构建时按目标注入 ENV_BODY_BINARY / ENV_READ_REQ_BODY。
   const binaryBody = "undefined" != typeof ENV_BODY_BINARY && ENV_BODY_BINARY;
-  const readBody = async (message) => {
+  const readReqInResp = "undefined" != typeof ENV_READ_REQ_BODY && ENV_READ_REQ_BODY;
+  const readRawBody = async (message) => {
     if (!message || !message.body) return undefined;
     try {
-      const bytes = new Uint8Array(await message.arrayBuffer());
-      return binaryBody ? bytes : new TextDecoder("utf-8").decode(bytes);
+      return new Uint8Array(await message.arrayBuffer());
     } catch (e) {
       return undefined;
     }
   };
+  const decodeBody = (raw, asBinary) => {
+    if (raw === undefined) return undefined;
+    return asBinary ? raw : new TextDecoder("utf-8").decode(raw);
+  };
 
-  // 响应阶段脚本不读请求体，跳过 ctx.request.arrayBuffer() 避免额外缓冲与内存占用。
-  const requestBody = ctx.response ? undefined : await readBody(ctx.request);
-  const responseBody = await readBody(ctx.response);
+  // 响应阶段默认不读请求体，仅需读取请求体的脚本通过 ENV_READ_REQ_BODY 开启。
+  const requestRaw = !ctx.response || readReqInResp ? await readRawBody(ctx.request) : undefined;
+  const responseRaw = await readRawBody(ctx.response);
+  const requestBody = decodeBody(requestRaw, ctx.response ? false : binaryBody);
+  const responseBody = decodeBody(responseRaw, binaryBody);
 
   const request = ctx.request
     ? { url: ctx.request.url, method: ctx.request.method, headers: plainHeaders(ctx.request.headers), body: requestBody }
@@ -120,16 +140,21 @@ export default async function (ctx) {
         return;
       }
 
-      const body = ctx.response ? responseBody : requestBody;
+      const rawBody = ctx.response ? responseRaw : requestRaw;
+      const reqMethod = String((ctx.request && ctx.request.method) || "").toUpperCase();
+      const passthroughBody =
+        !ctx.response && rawBody && rawBody.length === 0 && (reqMethod === "GET" || reqMethod === "HEAD")
+          ? undefined
+          : rawBody;
 
       // 原样放行：body 已经被读走，必须显式还回去，否则请求 / 响应体会变成空。
       if (!value || !Object.keys(value).length) {
-        resolve(body === undefined ? undefined : { body });
+        resolve(passthroughBody === undefined ? undefined : { body: passthroughBody });
         return;
       }
 
       const next = Object.assign({}, value);
-      if (next.body === undefined && body !== undefined) next.body = body;
+      if (next.body === undefined && passthroughBody !== undefined) next.body = passthroughBody;
       if (next.h2_trailers !== undefined && next.trailers === undefined) next.trailers = next.h2_trailers;
       resolve(next);
     };
@@ -1530,7 +1555,7 @@ async function gunzipBytes(raw) {
   // 只认响应头里的 grpc-status，不读 HTTP/2 trailers；Loon 改写响应体后 trailers
   // 还可能丢失，表现就是详情页 / 评论区一直转圈。蓝版同理。国际版相反，响应头里
   // 不能带 grpc-status: 0。已有非零状态保持原值，避免把服务端错误改成成功。
-  function fixHeaders(reqHeaders, resHeaders, h2Trailers) {
+  function fixHeaders(reqHeaders, resHeaders, h2Trailers, hasBody) {
     const ua = String(headerValue(reqHeaders, "user-agent", "User-Agent") || "");
     const universal =
       ua.indexOf("bili-universal/") >= 0 ||
@@ -1540,9 +1565,10 @@ async function gunzipBytes(raw) {
     const inter = ua.indexOf("bili-inter/") >= 0;
     if (!universal && !blue && !inter) return null;
     const status = headerValue(resHeaders, "grpc-status", "Grpc-Status");
-    // trailers 里已经是错误码时不能补 0，否则客户端会把失败当成功。
+    // trailers 里已经是错误码时不能补 0，否则客户端会把失败当成功；
+    // 拿不到 trailers 时（如 Egern）只对非空响应体补 0，空体可能是 Trailers-Only 错误。
     const trailerStatus = headerValue(h2Trailers, "grpc-status", "Grpc-Status");
-    const ok = trailerStatus === undefined || String(trailerStatus) === "0";
+    const ok = trailerStatus !== undefined ? String(trailerStatus) === "0" : !!hasBody;
     let out = null;
     const edit = () => out || (out = Object.assign({}, resHeaders || {}));
 
@@ -1578,7 +1604,8 @@ async function gunzipBytes(raw) {
       return;
     }
 
-    const fixed = fixHeaders(req.headers || {}, headers, res.h2_trailers);
+    const bytes = toBytes(res.body);
+    const fixed = fixHeaders(req.headers || {}, headers, res.h2_trailers, !!(bytes && bytes.length));
     const pass = () => {
       if (fixed) $done({ headers: fixed });
       else $done({});
@@ -1590,7 +1617,6 @@ async function gunzipBytes(raw) {
       return;
     }
 
-    const bytes = toBytes(res.body);
     if (!bytes || !bytes.length) {
       pass();
       return;

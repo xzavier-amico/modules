@@ -14,7 +14,7 @@
 ├── youtube-enhance.yaml        # Egern 模块（script_url 为本仓库 GitHub raw 绝对 URL）
 ├── README.md                   # 本说明
 └── js/
-    ├── youtube.request.js      # 请求阶段：log_event / initplayback / videoplayback（ad_break 由 url_rewrites 处理）
+    ├── youtube.request.js      # 请求阶段：ad_break / log_event / initplayback / videoplayback
     ├── youtube.key.js          # config / log_event 响应：提取 UMP 密钥
     └── youtube.response.js     # youtubei 响应改写 + initplayback UMP 解密
 ```
@@ -155,11 +155,10 @@ modules:
 - **功能范围**：保留模块的全部功能（去广告、后台播放、PiP、
   最高 4x 倍速），并新增字幕翻译与 YouTube Music 增强；
   后台播放、PiP、热更新哈希改为常开，不再单独设开关。On-the-go 已移除。
-- **静态改写**：`url_rewrites` 里的 `pagead/pcs`、`stats/ads` 与 `ad_break` 三条规则
-  无法按参数条件启用；即使关闭 `block_ads`，它们仍会生效（响应体内的广告位不会再改）。
-  `ad_break` 放在 `url_rewrites` 而不是请求脚本里，是为了避免脚本返回本地响应时
-  Egern 在日志里记一条 `request failed ... aborted the request`；空 200 响应与官方
-  「这次没有广告」的空 protobuf 等价。
+- **静态改写**：`url_rewrites` 里的 `pagead/pcs` 与 `stats/ads` 两条规则无法按参数条件启用；
+  即使关闭 `block_ads`，它们仍会生效。`ad_break` 放在 `youtube.request.meta` 脚本中处理，
+  受 `block_ads` / `web` / `youtube_music` 开关控制，并通过 `ctx.respond` 返回带
+  `Content-Type: application/x-protobuf` 的空 200 响应。
 - **参数兼容**：Loon 以对象（或位置数组）传入 snake_case 参数，Egern 以 JSON 字符串传入
   camelCase 参数；脚本入口会统一映射，两侧共用同一套 `js/youtube.request.js` / `youtube.key.js` / `youtube.response.js`。
 

@@ -107,7 +107,7 @@ scriptings:
   - http_response:
       name: "netease.clean"
       match: "^https?:\\/\\/(?:ipv4|interface\\d*|music)\\.music\\.163\\.com\\/[xw]?e?api\\/(?:batch|ad\\/|sp\\/loading|homepage\\/block\\/page|link\\/(?:home\\/framework\\/tab|page\\/(?:rcmd\\/(?:resource\\/show|block\\/resource\\/multi\\/refresh)|discovery\\/resource\\/show)|position\\/show\\/resource)|vipnewcenter\\/app\\/resource\\/newaccountpage|side-?bar|music-main-sidebar|entrance|v\\d+\\/(?:banner\\/get|discovery\\/|resource\\/comment)|search\\/(?:hot|default)|comment\\/)"
-      script_url: "https://raw.githubusercontent.com/xzavier-amico/modules/master/egern/netease/js/netease_clean.js?v=20261124-1"
+      script_url: "https://raw.githubusercontent.com/xzavier-amico/modules/master/egern/netease/js/netease_clean.js?v=20261220-1"
       body_required: true
       binary_body: true
       max_size: 8388608

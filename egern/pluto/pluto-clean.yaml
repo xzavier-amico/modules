@@ -62,36 +62,40 @@ scriptings:
   - http_request:
       name: "pluto.clean"
       match: "^https?:\\/\\/boot\\.pluto\\.tv\\/v4\\/start"
-      script_url: "https://raw.githubusercontent.com/xzavier-amico/modules/master/egern/pluto/js/pluto_adfree.js?v=20261114-1"
+      script_url: "https://raw.githubusercontent.com/xzavier-amico/modules/master/egern/pluto/js/pluto_adfree.js?v=20261220-1"
       body_required: true
+      max_size: 1048576
       timeout: 10
   # 字幕：主清单里把英文字幕轨改名，外挂 WebVTT 分片翻译成双语。
   - http_response:
       name: "pluto.manifest"
-      match: "^https?:\\/\\/[^\\/]*(?:pluto\\.tv|plutotv\\.net)\\/[^?]*\\/master\\.m3u8"
-      script_url: "https://raw.githubusercontent.com/xzavier-amico/modules/master/egern/pluto/js/pluto_manifest.js?v=20261114-1"
+      match: "(?i)^https?:\\/\\/[^\\/]*(?:pluto\\.tv|plutotv\\.net)\\/[^?]*\\/master\\.m3u8"
+      script_url: "https://raw.githubusercontent.com/xzavier-amico/modules/master/egern/pluto/js/pluto_manifest.js?v=20261220-1"
       body_required: true
+      max_size: 1048576
       timeout: 10
   - http_response:
       name: "pluto.subtitle"
-      match: "^https?:\\/\\/[^\\/]*(?:pluto\\.tv|plutotv\\.net)\\/[^?]*\\.vtt(?:\\?|$)"
-      script_url: "https://raw.githubusercontent.com/xzavier-amico/modules/master/egern/pluto/js/pluto_subtitle.js?v=20261114-1"
+      match: "(?i)^https?:\\/\\/[^\\/]*(?:pluto\\.tv|plutotv\\.net)\\/[^?]*\\.vtt(?:\\?|$)"
+      script_url: "https://raw.githubusercontent.com/xzavier-amico/modules/master/egern/pluto/js/pluto_subtitle.js?v=20261220-1"
       body_required: true
       max_size: 2097152
       timeout: 60
   # 第二道：点播清单里按广告标记删段（直播清单脚本内部会跳过）。
   - http_response:
       name: "pluto.hls"
-      match: "^https?:\\/\\/[^\\/]*(?:pluto\\.tv|plutotv\\.net)\\/[^?]*\\.m3u8"
-      script_url: "https://raw.githubusercontent.com/xzavier-amico/modules/master/egern/pluto/js/pluto_hls.js?v=20261114-1"
+      match: "(?i)^https?:\\/\\/[^\\/]*(?:pluto\\.tv|plutotv\\.net)\\/[^?]*\\.m3u8"
+      script_url: "https://raw.githubusercontent.com/xzavier-amico/modules/master/egern/pluto/js/pluto_hls.js?v=20261220-1"
       body_required: true
+      max_size: 4194304
       timeout: 10
   # 第三道：把会话里的 adBreaks 清空，进度条广告块和左上角 Ad 角标跟着消失（直播跳过）。
   - http_response:
       name: "pluto.session"
-      match: "^https?:\\/\\/[^\\/]*pluto\\.tv\\/[^?]*session\\.json"
-      script_url: "https://raw.githubusercontent.com/xzavier-amico/modules/master/egern/pluto/js/pluto_session.js?v=20261114-1"
+      match: "(?i)^https?:\\/\\/[^\\/]*pluto\\.tv\\/[^?]*session\\.json"
+      script_url: "https://raw.githubusercontent.com/xzavier-amico/modules/master/egern/pluto/js/pluto_session.js?v=20261220-1"
       body_required: true
+      max_size: 16777216
       timeout: 10
 
 mitm:

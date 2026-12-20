@@ -243,10 +243,10 @@ function logicRegex(line) {
     return "(?i)^.*-ad-.*\\.byteimg\\.com$";
   }
   if (line.includes("DOMAIN-KEYWORD, ads") && line.includes("DOMAIN-KEYWORD, -normal.zijieapi.com")) {
-    return "(?i)^(?=.*ads)(?=.*-normal\\.zijieapi\\.com).*$";
+    return "(?i)(?:ads.*-normal\\.zijieapi\\.com|-normal\\.zijieapi\\.com.*ads)";
   }
   if (line.includes("DOMAIN-KEYWORD, adash") && line.includes("DOMAIN-SUFFIX, ut.taobao.com")) {
-    return "(?i)^(?=.*adash)(?=.*ut\\.taobao\\.com).*$";
+    return "(?i)^.*adash.*\\.ut\\.taobao\\.com$";
   }
   return null;
 }

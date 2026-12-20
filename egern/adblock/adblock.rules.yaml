@@ -1726,6 +1726,6 @@ domain_keyword_set:
 ip_cidr_set:
   - '47.110.187.87/32'
 domain_regex_set:
-  - '(?i)^(?=.*adash)(?=.*ut\.taobao\.com).*$'
-  - '(?i)^(?=.*ads)(?=.*-normal\.zijieapi\.com).*$'
+  - '(?i)(?:ads.*-normal\.zijieapi\.com|-normal\.zijieapi\.com.*ads)'
   - '(?i)^.*-ad-.*\.byteimg\.com$'
+  - '(?i)^.*adash.*\.ut\.taobao\.com$'

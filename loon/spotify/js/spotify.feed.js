@@ -2209,10 +2209,10 @@ const SPOTIFY_HAN_VARIANTS = (() => {
     : requestedProtoMode();
 
   // iOS request hook: proxy the official request ourselves and race it against the
-  // third-party lookup. Loon's request script can return a synthetic response, so this
-  // removes the request/response phase handoff and starts both paths at once.
+  // third-party lookup. Loon and Egern request scripts can return a synthetic response, so
+  // this removes the request/response phase handoff and starts both paths at once.
   if (!res) {
-    const loonRuntime = typeof $loon !== "undefined";
+    const canRace = typeof $loon !== "undefined" || (typeof ctx !== "undefined" && ctx && typeof ctx.respond === "function");
     if (!HELPER && !desktop && trackId && flag(opt.enable_lyrics, true)) {
       cacheKey = lyricsCacheKey(trackId);
       const cached = readLyricsCache(cacheKey, trackId);
@@ -2231,7 +2231,7 @@ const SPOTIFY_HAN_VARIANTS = (() => {
         return;
       }
 
-      if (!loonRuntime) {
+      if (!canRace) {
         markPending();
         finish({});
         return;

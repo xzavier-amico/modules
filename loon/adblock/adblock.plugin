@@ -3,9 +3,9 @@
 #!author= xzavier-amico
 #!homepage= https://github.com/xzavier-amico/modules
 #!icon=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Reject.png
-#!reject= 743
+#!reject= 742
 #!mitm= 636
-#!total= 1379
+#!total= 1378
 
 # 域名 REJECT 规则已拆到 adblock.list，避免插件过大导致 Loon 重启。
 # Loon → 配置 → 远程规则，添加：
@@ -464,7 +464,6 @@ request if ${url} ~= /^https?:\/\/hxqapi\.hiyun\.tv\/api\/notification\/plans/ t
 request if ${url} ~= /^https?:\/\/i1\.hoopchina\.com\.cn\/blogfile\/.+?_\d{3}x\d{4}/ then reject_img(200)
 request if ${url} ~= /^https?:\/\/i\.ys7\.com\/api\/ads/ then reject(404)
 request if ${url} ~= /^https?:\/\/i\.zhaojinapp\.com\/APPAD/ then reject(200)
-request if ${url} ~= /^https?:\/\/i\d\.hoopchina\.com\.cn/blogfile\/\d+\/\d+\/BbsImg\.(?<=(big.(png|jpg)))$/ then reject_img(200)
 request if ${url} ~= /^https?:\/\/iadmusicmat\.music\.126\.net\/.*?jpg$/ then reject(404)
 request if ${url} ~= /^https?:\/\/ib-soft\.net\/icleaner\/txt\/ad_priority\.txt$/ then reject(404)
 request if ${url} ~= /^https?:\/\/icc\.one\/iFreeTime\/xid32uxaoecnfv2\// then reject(404)

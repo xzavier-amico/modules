@@ -35,13 +35,13 @@ const sameBytes = (a, b) => {
   return true;
 };
 function runEgern(file, body, url, argument, extra) {
-  const phase = EGERN_PHASE[path.basename(file)] || "response";
+  const phase = extra.$phase || EGERN_PHASE[path.basename(file)] || "response";
   const response = extra.$response || {};
   const payload = response.body === undefined ? body : response.body;
-  let bytes;
-  if (payload !== undefined && payload !== null) {
-    bytes = typeof payload === "string" ? new TextEncoder().encode(payload) : new Uint8Array(payload.buffer ? payload.buffer.slice(payload.byteOffset, payload.byteOffset + payload.byteLength) : payload);
-  }
+  const encodeBytes = (v) => (typeof v === "string" ? new TextEncoder().encode(v) : new Uint8Array(v.buffer ? v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength) : v));
+  const bytes = payload !== undefined && payload !== null ? encodeBytes(payload) : undefined;
+  const reqBytes = extra.$request && extra.$request.body !== undefined ? encodeBytes(extra.$request.body) : undefined;
+  const activeReqBytes = reqBytes !== undefined ? reqBytes : (phase === "request" ? bytes : undefined);
 
   const state = { done: false, value: undefined, error: null };
   const sandbox = { TextEncoder, TextDecoder, Uint8Array, ArrayBuffer, console: extra.console || console, state };
@@ -54,9 +54,12 @@ function runEgern(file, body, url, argument, extra) {
   const callMock = (fn, target, options = {}) => {
     let outcome;
     fn({ url: target, headers: options.headers || {}, body: options.body }, (error, res, data) => {
+      const dataBytes = data === undefined || data === null ? new Uint8Array(0) : encodeBytes(data);
+      const dataBuf = dataBytes.buffer.slice(dataBytes.byteOffset, dataBytes.byteOffset + dataBytes.byteLength);
+      const dataText = typeof data === "string" || data === undefined || data === null ? data : new TextDecoder().decode(dataBytes);
       outcome = error
         ? { error }
-        : { value: { status: res && res.status !== undefined ? res.status : 200, headers: (res && res.headers) || {}, text: () => P.resolve(data) } };
+        : { value: { status: res && res.status !== undefined ? res.status : 200, headers: (res && res.headers) || {}, text: () => P.resolve(dataText), arrayBuffer: () => P.resolve(dataBuf) } };
     });
     if (!outcome) throw new Error("http mock must call back synchronously");
     return outcome.error ? P.reject(outcome.error) : P.resolve(outcome.value);
@@ -66,10 +69,10 @@ function runEgern(file, body, url, argument, extra) {
     env: argument || {},
     request: {
       url: (extra.$request && extra.$request.url) || url,
-      method: "POST",
+      method: (extra.$request && extra.$request.method) || "POST",
       headers: (extra.$request && extra.$request.headers) || {},
-      body: phase === "request" && bytes ? { arrayBuffer: () => P.resolve(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)) } : undefined,
-      arrayBuffer: phase === "request" && bytes && bytes.length ? () => P.resolve(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)) : undefined,
+      body: activeReqBytes ? { arrayBuffer: () => P.resolve(activeReqBytes.buffer.slice(activeReqBytes.byteOffset, activeReqBytes.byteOffset + activeReqBytes.byteLength)) } : undefined,
+      arrayBuffer: activeReqBytes && activeReqBytes.length ? () => P.resolve(activeReqBytes.buffer.slice(activeReqBytes.byteOffset, activeReqBytes.byteOffset + activeReqBytes.byteLength)) : undefined,
     },
     response:
       phase === "response" && bytes
@@ -1507,12 +1510,17 @@ check("Egern Spotify names use binary bodies and clear conditional caches like L
   }
   assert.match(read("egern/spotify/js/spotify.partner.js"), /const ENV_BODY_BINARY = true;/);
   const rewrites = yaml.split("header_rewrites:")[1].split("scriptings:")[0];
+  const matches = Array.from(rewrites.matchAll(/match: ("[^\n]+")\s+name: "([^"]+)"/g));
+  assert.ok(matches.length > 0, "expected header_rewrites match rules");
+  for (const match of matches) {
+    const raw = JSON.parse(match[1]);
+    assert.ok(raw.startsWith("(?i)"), "Egern header_rewrites match must include (?i): " + raw);
+  }
   for (const path of ["searchview/km/v4/search/test", "search/v2/test", "watch-feed-view/v1/test",
     "watch-feed-entrypoints/v1/discovery-from-seed", "metadata/4/album/id", "casita/v1/feeds/test"]) {
     const url = "https://spclient.wg.spotify.com/" + path;
     for (const name of ["if-none-match", "if-modified-since"]) {
-      const matches = Array.from(rewrites.matchAll(/match: ("[^\n]+")\s+name: "([^"]+)"/g));
-      assert.ok(matches.some((match) => match[2] === name && new RegExp(JSON.parse(match[1])).test(url)), name + ": " + url);
+      assert.ok(matches.some((match) => match[2] === name && new RegExp(JSON.parse(match[1]).slice(4), "i").test(url)), name + ": " + url);
     }
   }
 });
@@ -1833,12 +1841,16 @@ check("Spotify lyrics fetch fallback without $httpClient", () => {
   assert.ok(out.body, "fetch fallback must still return lyrics");
 });
 
-check("Egern YouTube moves ad_break out of the request script", () => {
+check("Egern YouTube keeps ad_break in request script for switch gating", () => {
   const yaml = read("egern/youtube/youtube-enhance.yaml");
   assert.ok(yaml.includes("url_rewrites:"), "must use Egern url_rewrites");
-  assert.ok(yaml.includes('location: "http://reject-200/"'), "ad_break must return an empty 200");
-  assert.ok(yaml.includes("youtube.request.log"), "log_event keeps its request script");
-  assert.ok(!yaml.includes("youtube.request.meta"), "the old meta entry must be gone");
+  assert.ok(yaml.includes("youtube.request.meta"), "ad_break/log_event must share youtube.request.meta");
+  assert.ok(yaml.includes("youtube.request.js"), "youtube.request.meta must run youtube.request.js");
+  assert.ok(yaml.includes("ad_break") && yaml.includes("log_event"), "request meta rule must match ad_break and log_event");
+  const urlRewritesSection = yaml.split("url_rewrites:")[1].split("scriptings:")[0];
+  assert.ok(!urlRewritesSection.includes("ad_break"), "url_rewrites must not bypass block_ads via ad_break");
+  assert.ok(!urlRewritesSection.includes("reject-200"), "url_rewrites must not hold reject-200 for ad_break");
+  assert.ok(urlRewritesSection.includes("pagead|pcs") && urlRewritesSection.includes("stats/ads"), "url_rewrites keeps static ad drops");
   assert.ok(!/^rewrites:/m.test(yaml), "Surge-style rewrites are not part of the Egern schema");
 });
 
@@ -5645,6 +5657,68 @@ async function testOptimizationAsync() {
     assert.deepEqual({ ...res.trailers }, { "grpc-status": "0" }, "Egern adapter must preserve all trailer keys");
     checks++;
     console.log("ok   Egern env/head.js adapter binary-mode httpClient & trailers forwarding");
+
+    // 2b) Egern env/head.js lossless non-UTF8 pass-through, empty GET request pass-through & multi-value Headers
+    const runHead = async (ctxInit, scriptTail) => {
+      const sb = { TextEncoder, TextDecoder, Uint8Array, ArrayBuffer, console };
+      const c = vm.createContext(sb);
+      const Pr = vm.runInContext("Promise", c);
+      sb.ctx = ctxInit(Pr);
+      const code = read("src/env/head.js").replace(/^export default async function \(ctx\) \{/m, "globalThis.__entry = async function (ctx) {") +
+        "\nconst ENV_BODY_BINARY = false;\nconst ENV_READ_REQ_BODY = true;\n" +
+        scriptTail + "\n" + read("src/env/tail.js");
+      vm.runInContext(code + "\nglobalThis.__p = __entry(ctx);", c, { timeout: 10000 });
+      return sb.__p;
+    };
+
+    const nonUtf8 = new Uint8Array([0xff, 0xfe, 0x00, 0x80]);
+    const lossRes = await runHead((Pr) => ({
+      env: {},
+      request: { url: "https://example.com/bin", method: "POST", headers: {} },
+      response: { status: 200, headers: {}, body: {}, arrayBuffer: () => Pr.resolve(nonUtf8.slice().buffer) },
+      respond: (v) => v,
+    }), "$done({});");
+    assert.deepEqual(Array.from(lossRes.body), [255, 254, 0, 128], "text-mode $done({}) must preserve non-UTF8 bytes losslessly");
+
+    const getRes = await runHead((Pr) => ({
+      env: {},
+      request: {
+        url: "https://example.com/empty",
+        method: "GET",
+        headers: {},
+        body: { arrayBuffer: () => Pr.resolve(new Uint8Array(0).buffer) },
+        arrayBuffer: () => Pr.resolve(new Uint8Array(0).buffer),
+      },
+      respond: (v) => v,
+    }), "$done({});");
+    assert.equal(getRes, undefined, "empty GET pass-through must return undefined without empty body");
+
+    const hdrArrayRes = await runHead(() => ({
+      env: {},
+      request: { url: "https://example.com/hdr1", method: "GET", headers: { "set-cookie": ["a=1", "b=2"], "x-one": "1" } },
+      respond: (v) => v,
+    }), "$done({ body: JSON.stringify($request.headers) });");
+    assert.deepEqual(JSON.parse(hdrArrayRes.body), { "set-cookie": ["a=1", "b=2"], "x-one": "1" });
+
+    const hdrForEachRes = await runHead(() => ({
+      env: {},
+      request: {
+        url: "https://example.com/hdr2",
+        method: "GET",
+        headers: Object.create({
+          forEach(cb) {
+            cb("a=1", "set-cookie");
+            cb("b=2", "set-cookie");
+            cb("1", "x-one");
+          },
+        }),
+      },
+      respond: (v) => v,
+    }), "$done({ body: JSON.stringify($request.headers) });");
+    assert.deepEqual(JSON.parse(hdrForEachRes.body), { "set-cookie": ["a=1", "b=2"], "x-one": "1" });
+
+    checks++;
+    console.log("ok   Egern env/head.js lossless pass-through, empty GET & multi-value headers");
   }
 
   // 3) YouTube 真实 gzip UMP 在缺少 CompressionStream / DecompressionStream 时仍解密并用非压缩写回
@@ -5745,8 +5819,207 @@ async function testOptimizationAsync() {
   }
 }
 
+async function testEgernAndLoonParityFixesAsync() {
+  check("Egern Emby Unlock enables body_required/max_size/(?i) and reads POST $request.body in response phase", () => {
+    const yaml = read("egern/emby/emby-unlock.yaml");
+    assert.ok(yaml.includes("body_required: true"), "emby-unlock.yaml must enable body_required");
+    const maxMatch = /max_size:\s*(\d+)/.exec(yaml);
+    assert.ok(maxMatch && Number(maxMatch[1]) >= 1048576, "emby-unlock.yaml must set max_size >= 1048576");
+    assert.match(yaml, /match:\s*"\(\?i\)/, "emby-unlock.yaml match must start with (?i)");
+
+    const out = runEgern(
+      "egern/emby/js/emby_unlock.js",
+      JSON.stringify({ featId: "", registered: false, expDate: "1900-01-01", key: "" }),
+      "https://mb3admin.com/admin/service/registration/validate",
+      { unlock_playback: true },
+      { $request: { method: "POST", body: "feature=premiere&deviceId=dev1" } },
+    );
+    assert.equal(out.status, 200);
+    const parsed = JSON.parse(out.body);
+    assert.equal(parsed.featId, "premiere");
+    assert.equal(parsed.registered, true);
+  });
+
+  check("Egern Spotify Mock removes compat_arguments_schema and uses single $1 captures + (?i)", () => {
+    const yaml = read("egern/spotify/spotify-mock/spotify-mock.yaml");
+    assert.ok(!yaml.includes("compat_arguments_schema"), "must not contain undocumented compat_arguments_schema");
+    const urlSection = yaml.split("url_rewrites:")[1].split("mitm:")[0];
+    const rewrites = Array.from(urlSection.matchAll(/- match: ("[^\n]+")([\s\S]*?)(?=\n\s*-\s+match:|\n*$)/g));
+    const rejectRules = rewrites.filter((m) => m[2].includes("http://reject/"));
+    assert.equal(rejectRules.length, 2, "spotify-mock must define 2 ad-reject url_rewrites");
+    for (const rejectRule of rejectRules) {
+      assert.ok(JSON.parse(rejectRule[1]).startsWith("(?i)"), "ad-reject url_rewrite must start with (?i): " + rejectRule[1]);
+    }
+    const mockRules = rewrites.filter((m) => m[2].includes("{{{mock_base}}}"));
+    assert.equal(mockRules.length, 12, "spotify-mock must define 12 proxy mock rules");
+    for (const rule of mockRules) {
+      const pattern = JSON.parse(rule[1]);
+      assert.ok(pattern.startsWith("(?i)"), "mock rule must start with (?i): " + pattern);
+      assert.ok(pattern.endsWith("(.*)$"), "mock rule must use single tail (.*)$ capture: " + pattern);
+      assert.ok(!rule[2].includes("$2"), "mock rule location must only reference $1");
+      assert.ok(rule[2].includes("$1"), "mock rule location must forward $1");
+    }
+  });
+
+  check("Egern Pluto & Tubi set max_size caps and (?i) on rules", () => {
+    const pluto = read("egern/pluto/pluto-clean.yaml");
+    for (const [name, minSize] of [
+      ["pluto.clean", 1048576],
+      ["pluto.manifest", 1048576],
+      ["pluto.hls", 4194304],
+      ["pluto.session", 16777216],
+    ]) {
+      const esc = name.replace(".", "\\.");
+      const block = new RegExp("name:\\s*\"" + esc + "\"[\\s\\S]*?(?=\\n\\s*-\\s+http_|$)").exec(pluto);
+      assert.ok(block, "missing " + name);
+      const maxMatch = /max_size:\s*(\d+)/.exec(block[0]);
+      assert.ok(maxMatch && Number(maxMatch[1]) >= minSize, name + " max_size must be >= " + minSize);
+    }
+    for (const name of ["pluto.manifest", "pluto.subtitle", "pluto.hls", "pluto.session"]) {
+      const esc = name.replace(".", "\\.");
+      const block = new RegExp("name:\\s*\"" + esc + "\"[\\s\\S]*?(?=\\n\\s*-\\s+http_|$)").exec(pluto);
+      assert.match(block[0], /match:\s*"\(\?i\)/, name + " match must start with (?i)");
+    }
+
+    const tubi = read("egern/tubi/tubi-clean.yaml");
+    const tubiClean = /name:\s*"tubi\.clean"[\s\S]*?(?=\n\s*-\s+http_|$)/.exec(tubi);
+    assert.ok(tubiClean, "missing tubi.clean");
+    const tubiMax = /max_size:\s*(\d+)/.exec(tubiClean[0]);
+    assert.ok(tubiMax && Number(tubiMax[1]) >= 8388608, "tubi.clean max_size must be >= 8388608");
+    for (const name of ["tubi.clean", "tubi.caption"]) {
+      const esc = name.replace(".", "\\.");
+      const block = new RegExp("name:\\s*\"" + esc + "\"[\\s\\S]*?(?=\\n\\s*-\\s+http_|$)").exec(tubi);
+      assert.match(block[0], /match:\s*"\(\?i\)/, name + " match must start with (?i)");
+    }
+  });
+
+  check("Egern ADBlock removes lookarounds, starts with ADBlock, and compiles domain_regex_set", () => {
+    const adYaml = read("egern/adblock/adblock.yaml");
+    const adRules = read("egern/adblock/adblock.rules.yaml");
+    assert.ok(adYaml.startsWith("name: ADBlock\n"), "egern adblock.yaml must start with name: ADBlock");
+    assert.ok(!adYaml.includes("BbsImg"), "broken BbsImg lookbehind rule must be removed");
+    for (const look of ["(?=", "(?!", "(?<=", "(?<!"]) {
+      assert.ok(!adYaml.includes(look), "adblock.yaml must not contain lookaround " + look);
+      assert.ok(!adRules.includes(look), "adblock.rules.yaml must not contain lookaround " + look);
+    }
+    const regexSection = adRules.split("domain_regex_set:")[1];
+    const items = Array.from(regexSection.matchAll(/^\s*-\s+'([^'\n]+)'/gm)).map((m) => m[1].replace(/''/g, "'"));
+    assert.equal(items.length, 3, "expected 3 domain_regex_set patterns");
+    const compiled = items.map((p) => {
+      assert.ok(p.startsWith("(?i)"), "domain_regex_set pattern must use (?i): " + p);
+      return new RegExp(p.slice(4), "i");
+    });
+    for (const host of ["adashx.ut.taobao.com", "ads3-normal.zijieapi.com", "foo-ad-bar.byteimg.com"]) {
+      assert.ok(compiled.some((re) => re.test(host)), "domain_regex_set must match " + host);
+    }
+    for (const host of ["foo.ut.taobao.com", "normal.zijieapi.com"]) {
+      assert.ok(!compiled.some((re) => re.test(host)), "domain_regex_set must not match " + host);
+    }
+  });
+
+  check("Egern Delivery reads POST $request.body (readCustomSurfaceList) in response phase", () => {
+    const out = runEgern(
+      "egern/delivery/js/delivery_clean.js",
+      JSON.stringify({
+        result: {
+          modeMap: {
+            normal: { navigationAll: [{ functionId: "index" }, { functionId: "live" }, { functionId: "home" }] },
+            dark: { navigationAll: [{ functionId: "cart" }, { functionId: "video" }] },
+          },
+        },
+      }),
+      "https://api.m.jd.com/client.action",
+      { block_ads: true, clean_ui: true },
+      { $request: { method: "POST", body: "functionId=readCustomSurfaceList&body=%7B%7D" } },
+    );
+    const parsed = JSON.parse(out.body);
+    assert.deepEqual(parsed.result.modeMap.normal.navigationAll.map((i) => i.functionId), ["index", "home"]);
+    assert.deepEqual(parsed.result.modeMap.dark.navigationAll.map((i) => i.functionId), ["cart"]);
+  });
+
+  check("Egern Spotify runs request-phase lyrics race without $loon and YAML sets timeout/regex flags", () => {
+    const yaml = read("egern/spotify/spotify-enhance.yaml");
+    const lyricsReqBlock = /name:\s*"spotify\.lyrics\.req"[\s\S]*?(?=\n\s*-\s+http_|$)/.exec(yaml);
+    assert.ok(lyricsReqBlock, "missing spotify.lyrics.req");
+    assert.ok(/timeout:\s*30\b/.test(lyricsReqBlock[0]), "spotify.lyrics.req must set timeout: 30");
+    assert.ok(!lyricsReqBlock[0].includes("binary_body"), "spotify.lyrics.req must not set binary_body");
+    assert.ok(!lyricsReqBlock[0].includes("max_size"), "spotify.lyrics.req must not set max_size");
+
+    const urlRewritesSection = yaml.split("url_rewrites:")[1].split("header_rewrites:")[0];
+    for (const m of urlRewritesSection.matchAll(/match:\s*("[^\n]+")/g)) {
+      assert.ok(JSON.parse(m[1]).startsWith("(?i)"), "spotify url_rewrites match must start with (?i): " + m[1]);
+    }
+    const scriptingsSection = yaml.split("scriptings:")[1];
+    for (const m of scriptingsSection.matchAll(/match:\s*("[^\n]+")/g)) {
+      assert.ok(JSON.parse(m[1]).startsWith("(?i)"), "spotify scriptings match must start with (?i): " + m[1]);
+    }
+
+    let officialCalled = false;
+    const out = runEgern(
+      "egern/spotify/js/spotify_lyrics.js",
+      "",
+      "https://spclient.wg.spotify.com/color-lyrics/v2/track/0VjIjW4GlUZAMYd2vXMi3b?format=json",
+      ["lrclib", true],
+      {
+        $phase: "request",
+        $httpClient: {
+          get: (req, cb) => {
+            if (req.url.includes("spclient.wg.spotify.com/color-lyrics/")) {
+              officialCalled = true;
+              cb(null, { status: 404, headers: {} }, "");
+            } else if (req.url.includes("open.spotify.com/oembed")) {
+              cb(null, { status: 200, headers: {} }, JSON.stringify({ title: "Blinding Lights", author_name: "The Weeknd" }));
+            } else if (req.url.includes("lrclib.net/api/get")) {
+              cb(null, { status: 200, headers: {} }, JSON.stringify({ trackName: "Blinding Lights", artistName: "The Weeknd", syncedLyrics: "[00:01.00]I been tryna call" }));
+            } else {
+              cb(null, { status: 404, headers: {} }, "");
+            }
+          },
+        },
+      },
+    );
+    assert.equal(officialCalled, true, "Egern request phase must initiate official-vs-third-party race without $loon");
+    assert.equal(out.status, 200);
+    assert.equal(JSON.parse(out.body).lyrics.lines[0].words, "I been tryna call");
+  });
+
+  {
+    const out = await runEgernAsync(
+      "egern/bilibili/js/bilibili_grpc.js",
+      new Uint8Array(0),
+      "https://grpc.biliapi.net/bilibili.app.interface.v1.Search/DefaultWords",
+      { block_ads: true },
+    );
+    assert.equal(out?.trailers?.["grpc-status"], undefined, "empty-body Egern gRPC response must not forge grpc-status trailer");
+    assert.equal(out?.headers?.["grpc-status"], undefined, "empty-body Egern gRPC response must not forge grpc-status header");
+    checks++;
+    console.log("ok   Egern Bilibili gRPC does not forge grpc-status=0 on empty-body responses");
+  }
+
+  check("Loon & Shadowrocket reverse fixes (Amap v2 headers/rejects, Spotify binary_body & requires_body)", () => {
+    const amap = read("loon/amap/amap-clean.plugin");
+    const rewriteSection = amap.split("[Rewrite]")[1].split("[Script]")[0];
+    const scriptSection = amap.split("[Script]")[1].split(/\[MITM\]/i)[0];
+    assert.ok(!scriptSection.includes("request.header.del"), "amap-clean.plugin must move request.header.del out of [Script]");
+    assert.ok(rewriteSection.includes('request.header.del("if-none-match")'));
+    assert.ok(rewriteSection.includes('request.header.del("if-modified-since")'));
+    assert.ok(rewriteSection.includes("then reject"));
+
+    const loonSpotify = read("loon/spotify/spotify-enhance.plugin");
+    const partnerLoon = loonSpotify.split("\n").find((l) => l.includes("spotify.partner.js"));
+    const lyricsLoon = loonSpotify.split("\n").find((l) => l.includes("spotify_lyrics.js"));
+    assert.ok(partnerLoon && partnerLoon.includes("binary_body_mode=true"), "Loon spotify.partner must set binary_body_mode=true");
+    assert.ok(lyricsLoon && lyricsLoon.includes("requires_body=true"), "Loon spotify.lyrics must set requires_body=true");
+
+    const srSpotify = read("shadowrocket/spotify/spotify-enhance.sgmodule");
+    const partnerSr = srSpotify.split("\n").find((l) => l.includes("spotify.partner.js"));
+    assert.ok(partnerSr && partnerSr.includes("binary-body-mode=1"), "Shadowrocket spotify.partner must set binary-body-mode=1");
+  });
+}
+
 testBilibiliGrpc()
   .then(() => testUmp())
   .then(() => testOptimizationAsync())
+  .then(() => testEgernAndLoonParityFixesAsync())
   .then(() => console.log("\n" + checks + " regression checks passed"))
   .catch((e) => { console.error(e); process.exitCode = 1; });

@@ -174,6 +174,7 @@ const TARGETS = [
   {
     module: "delivery",
     file: "delivery_clean.js",
+    readRequestBodyInResponse: true,
     title: "Shopping Clean — 京东 / 淘宝 / 菜鸟 / 丰巢 / 拼多多 / 美团 / 饿了么清理",
     standalone: "delivery_clean.js",
   },
@@ -199,6 +200,7 @@ const TARGETS = [
   {
     module: "emby",
     file: "emby_unlock.js",
+    readRequestBodyInResponse: true,
     title: "Emby Unlock — mb3admin 授权校验 mock",
     standalone: "emby_unlock.js",
   },
@@ -227,6 +229,7 @@ function compose(target, platform) {
   if (platform === "shadowrocket") chunks.push(COMPAT);
   if (native) {
     chunks.push("const ENV_BODY_BINARY = " + (target.binary ? "true" : "false") + ";\n");
+    chunks.push("const ENV_READ_REQ_BODY = " + (target.readRequestBodyInResponse ? "true" : "false") + ";\n");
     chunks.push(read("env", "head.js"));
   }
   if (target.standalone) {

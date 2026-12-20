@@ -1,4 +1,4 @@
-name: ADBlock (rewrite)
+name: ADBlock
 description: 常见国内外广告、遥测与统计 SDK 的域名拦截及 URL 重写。
 author: xzavier-amico
 homepage: https://github.com/xzavier-amico/modules
@@ -908,8 +908,6 @@ url_rewrites:
   location: http://reject/
 - match: ^https?:\/\/i\.zhaojinapp\.com\/APPAD
   location: http://reject-200/
-- match: ^https?:\/\/i\d\.hoopchina\.com\.cn/blogfile\/\d+\/\d+\/BbsImg\.(?<=(big.(png|jpg)))$
-  location: http://reject-img/
 - match: ^https?:\/\/iadmusicmat\.music\.126\.net\/.*?jpg$
   location: http://reject/
 - match: ^https?:\/\/ib-soft\.net\/icleaner\/txt\/ad_priority\.txt$

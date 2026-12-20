@@ -17,8 +17,8 @@ MITM 配置。
 
 > **先部署服务再用模块。** 部署方法见
 > [`server/spotify-mock/README.md`](https://github.com/xzavier-amico/modules/blob/master/server/spotify-mock/README.md)。
-> 仓库不提供公共 mock 地址；`mock_base` 默认留空，留空时模块不改写任何请求，
-> Spotify 仍走官方接口。
+> 仓库不提供公共 mock 地址；`mock_base` 默认留空。Egern 会把 `{{{mock_base}}}`
+> 直接做静态文本替换、不支持按参数条件启用，因此未填有效地址前请勿启用模块。
 
 同一份模块同时适用于 iPhone / iPad 和桌面端。服务端默认 `DESKTOP=auto`，会按
 请求的 User-Agent 自动识别桌面客户端并使用只写展示 / 广告属性的桌面规则，同时
@@ -45,7 +45,7 @@ MITM 配置。
 
 | 参数 | 默认 | 说明 |
 | --- | --- | --- |
-| `mock_base` | 空 | 自建服务的 `/music` 地址；留空时不改写请求 |
+| `mock_base` | 空 | 自建服务的 `/music` 地址；Egern 为静态文本替换，请填有效地址后再启用模块 |
 
 服务端的开关（`SPOOF_PREMIUM`、`BLOCK_ADS`、`UNLOCK_PLAYBACK`、`DESKTOP`、
 `LYRICS_ENABLED`、`LYRICS_SOURCE`）在 Worker 环境变量或本机 `.dev.vars` 里改，

@@ -62,7 +62,7 @@ scriptings:
   - http_response:
       name: "xiaohongshu.clean"
       match: "^https?:\\/\\/(?:edith|www|pages)\\.xiaohongshu\\.com\\/api\\/sns\\/v\\d+\\/(?:homefeed(?:\\/categories)?|search\\/notes|note\\/(?:comment\\/list|widgets|tabfeed|videofeed|imagefeed|redtube|feed)|system_service\\/(?:splash_config|config))"
-      script_url: "https://raw.githubusercontent.com/xzavier-amico/modules/master/egern/xiaohongshu/js/xiaohongshu_clean.js?v=20261115-1"
+      script_url: "https://raw.githubusercontent.com/xzavier-amico/modules/master/egern/xiaohongshu/js/xiaohongshu_clean.js?v=20261220-1"
       body_required: true
       max_size: 8388608
       timeout: 20

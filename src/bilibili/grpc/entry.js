@@ -16,7 +16,7 @@
   // 只认响应头里的 grpc-status，不读 HTTP/2 trailers；Loon 改写响应体后 trailers
   // 还可能丢失，表现就是详情页 / 评论区一直转圈。蓝版同理。国际版相反，响应头里
   // 不能带 grpc-status: 0。已有非零状态保持原值，避免把服务端错误改成成功。
-  function fixHeaders(reqHeaders, resHeaders, h2Trailers) {
+  function fixHeaders(reqHeaders, resHeaders, h2Trailers, hasBody) {
     const ua = String(headerValue(reqHeaders, "user-agent", "User-Agent") || "");
     const universal =
       ua.indexOf("bili-universal/") >= 0 ||
@@ -26,9 +26,10 @@
     const inter = ua.indexOf("bili-inter/") >= 0;
     if (!universal && !blue && !inter) return null;
     const status = headerValue(resHeaders, "grpc-status", "Grpc-Status");
-    // trailers 里已经是错误码时不能补 0，否则客户端会把失败当成功。
+    // trailers 里已经是错误码时不能补 0，否则客户端会把失败当成功；
+    // 拿不到 trailers 时（如 Egern）只对非空响应体补 0，空体可能是 Trailers-Only 错误。
     const trailerStatus = headerValue(h2Trailers, "grpc-status", "Grpc-Status");
-    const ok = trailerStatus === undefined || String(trailerStatus) === "0";
+    const ok = trailerStatus !== undefined ? String(trailerStatus) === "0" : !!hasBody;
     let out = null;
     const edit = () => out || (out = Object.assign({}, resHeaders || {}));
 
@@ -64,7 +65,8 @@
       return;
     }
 
-    const fixed = fixHeaders(req.headers || {}, headers, res.h2_trailers);
+    const bytes = toBytes(res.body);
+    const fixed = fixHeaders(req.headers || {}, headers, res.h2_trailers, !!(bytes && bytes.length));
     const pass = () => {
       if (fixed) $done({ headers: fixed });
       else $done({});
@@ -76,7 +78,6 @@
       return;
     }
 
-    const bytes = toBytes(res.body);
     if (!bytes || !bytes.length) {
       pass();
       return;

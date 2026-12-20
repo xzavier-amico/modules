@@ -1,6 +1,6 @@
 # Spotify Enhance — Egern 模块
 
-- Egern：`egern/spotify/spotify-enhance.yaml` + `js/spotify.headers.js` + `js/spotify.js` + `js/spotify.feed.js` + `js/spotify_lyrics.js`
+- Egern：`egern/spotify/spotify-enhance.yaml` + `js/spotify.headers.js` + `js/spotify.js` + `js/spotify.feed.js` + `js/spotify.partner.js` + `js/spotify_lyrics.js`
 - Loon：`loon/spotify/spotify-enhance.plugin`
 
 功能：
@@ -37,7 +37,7 @@
 ## 歌词
 
 1. `js/spotify.js` 把曲目元数据里的 `has_lyrics` 改为 `true`，客户端才会请求 `color-lyrics`；同时把同一条响应里的曲名、歌手、时长存进本地存储（`spotify.track.meta.v2`，最多 24 首）。
-2. `js/spotify_lyrics.js` 处理 `color-lyrics/v{N}/track/{id}`：官方有歌词时按 `lyrics_script` 转简体（默认）后放行；404 / 空歌词时先读上面那份元数据（零外部请求），没有命中才退回公开的 oEmbed / embed 页面，再用第三方歌词合成同结构响应。
+2. `js/spotify_lyrics.js` 同时挂在 `color-lyrics/v{N}/track/{id}` 的请求与响应阶段：iOS 端在请求阶段命中缓存直接返回，未命中时通过 `ctx.respond` 并发代理官方请求与第三方源竞速（与 Loon 行为一致）；官方有歌词时按 `lyrics_script` 转简体（默认）后放行，404 / 空歌词时先读上面那份元数据（零外部请求），没有命中才退回公开的 oEmbed / embed 页面，再用第三方歌词合成同结构响应。
 3. 合成结果写入 `spotify.lyrics.cache.v2`：同一首歌再次请求时直接命中，不再重复查源。命中缓存保留 24 小时；查不到或超时不缓存，下次会重新查询；最多 24 首（总大小仍限制在 400KB）。换了歌词源（`auto` ↔ `lrclib`）时会按曲目 id 复用旧缓存。从 oEmbed / embed 拿到的曲名、歌手与封面色也会写回 `spotify.track.meta.v2`，下次连公开页面都不用请求。
 
 合成规则：
