@@ -432,6 +432,7 @@ DOMAIN-SUFFIX,ad.mail.ru
 DOMAIN-SUFFIX,ad.maoyan.com
 DOMAIN-SUFFIX,ad.mi.com
 DOMAIN-SUFFIX,ad.mobile.youku.com
+DOMAIN-SUFFIX,ad.nbxskeji.com
 DOMAIN-SUFFIX,ad.qingting.fm
 DOMAIN-SUFFIX,ad.qq.com
 DOMAIN-SUFFIX,ad.qtfm.cn
@@ -1395,6 +1396,7 @@ DOMAIN-SUFFIX,relap.mail.ru
 DOMAIN,report.ap.yandex-net.ru
 DOMAIN-SUFFIX,report.dxunion.cn
 DOMAIN-SUFFIX,report.qqweb.qq.com
+DOMAIN-SUFFIX,report.shunchangzhixing.com
 DOMAIN-SUFFIX,report.tencentmusic.com
 DOMAIN-SUFFIX,report.tv.kohesport.qq.com
 DOMAIN-SUFFIX,resource-cmp.hismarttv.com
@@ -1481,6 +1483,7 @@ DOMAIN-SUFFIX,serving-sys.com
 DOMAIN-SUFFIX,sf16-static.i18n-pglstatp.com
 DOMAIN-SUFFIX,sf3-fe-tos.pglstatp-toutiao.com
 DOMAIN-SUFFIX,sf3-ttcdn-tos.pstatp.com
+DOMAIN-SUFFIX,sf6-fe-tos.pglstatp-toutiao.com
 DOMAIN-SUFFIX,shihuo-new.log.shihuocdn.cn
 DOMAIN-SUFFIX,shihuo.log.shihuocdn.cn
 DOMAIN-SUFFIX,shoppingads.cn
@@ -1612,6 +1615,7 @@ DOMAIN-SUFFIX,udc.yahoo.com
 DOMAIN-SUFFIX,udcm.yahoo.com
 DOMAIN-SUFFIX,uhabo.com
 DOMAIN-SUFFIX,ulog-sdk.gifshow.com
+DOMAIN-SUFFIX,ulog-sdk.ksapisrv.com
 DOMAIN-SUFFIX,ulogjs.gifshow.com
 DOMAIN-SUFFIX,umengacs.m.taobao.com
 DOMAIN-SUFFIX,umengjmacs.m.taobao.com
@@ -1619,6 +1623,7 @@ DOMAIN-SUFFIX,umini.shujupie.com
 DOMAIN-SUFFIX,unimhk.com
 DOMAIN-SUFFIX,union-mlog.bigda.com
 DOMAIN-SUFFIX,union-record.oss-cn-zhangjiakou.aliyuncs.com
+DOMAIN-SUFFIX,union.eff.qq.com
 DOMAIN-SUFFIX,unioncom.cc
 DOMAIN-SUFFIX,unionimage.baidu.com
 DOMAIN-SUFFIX,unityads.unity.cn
@@ -1695,7 +1700,6 @@ DOMAIN,xapi.ozon.com
 DOMAIN,xapi.ozon.kz
 DOMAIN,xapi.ozon.ru
 DOMAIN,xapi.ozonru.me
-DOMAIN-SUFFIX,xcx.dcad01.com
 DOMAIN-SUFFIX,xlviiirdr.com
 DOMAIN-SUFFIX,xlviirdr.com
 DOMAIN,xray.mail.ru
