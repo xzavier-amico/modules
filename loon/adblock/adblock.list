@@ -528,6 +528,8 @@ DOMAIN-SUFFIX,adreq.vivo.com.cn
 DOMAIN-SUFFIX,ads-api-o.api.leiniao.com
 DOMAIN-SUFFIX,ads-api-t.my7v.com
 DOMAIN-SUFFIX,ads-api.duolingo.com
+DOMAIN-SUFFIX,ads-api.tiktok.com
+DOMAIN,ads-api.twitter.com
 DOMAIN-SUFFIX,ads-api.twitter.com
 DOMAIN,ads-gate.wildberries.ru
 DOMAIN-SUFFIX,ads-img-al.xhscdn.com
@@ -539,6 +541,7 @@ DOMAIN-SUFFIX,ads-marketing-vivofs.vivo.com.cn
 DOMAIN,ads-media.wildberries.ru
 DOMAIN-SUFFIX,ads-o.res.leiniao.com
 DOMAIN-SUFFIX,ads-pixiv.net
+DOMAIN-SUFFIX,ads-sg.tiktok.com
 DOMAIN-SUFFIX,ads-shopping.shouqianba.com
 DOMAIN-SUFFIX,ads-twitter.com
 DOMAIN-SUFFIX,ads-union.jd.com
@@ -569,6 +572,7 @@ DOMAIN-SUFFIX,ads.servebom.com
 DOMAIN-SUFFIX,ads.service.kugou.com
 DOMAIN-SUFFIX,ads.sina.com
 DOMAIN-SUFFIX,ads.sohu.com
+DOMAIN-SUFFIX,ads.tiktok.com
 DOMAIN-SUFFIX,ads.trafficjunky.net
 DOMAIN-SUFFIX,ads.uc.cn
 DOMAIN-SUFFIX,ads.union.jd.com
@@ -918,7 +922,6 @@ DOMAIN-SUFFIX,data.mistat.intl.xiaomi.com
 DOMAIN-SUFFIX,data.mistat.rus.xiaomi.com
 DOMAIN-SUFFIX,data.mistat.xiaomi.com
 DOMAIN-SUFFIX,datacollection.uve.weibo.com
-DOMAIN-SUFFIX,datayi.cn
 DOMAIN-SUFFIX,dc.letv.com
 DOMAIN-SUFFIX,de.tynt.com
 DOMAIN-SUFFIX,demdex.net
@@ -987,13 +990,10 @@ DOMAIN-SUFFIX,g3.letv.com
 DOMAIN-SUFFIX,game.loveota.com
 DOMAIN-SUFFIX,gemini.yahoo.com
 DOMAIN-SUFFIX,geo.yahoo.com
-DOMAIN-SUFFIX,getsentry.com
 DOMAIN-SUFFIX,ggx.cmvideo.cn
 DOMAIN-SUFFIX,ggx01.miguvideo.com
 DOMAIN-SUFFIX,ggx03.miguvideo.com
 DOMAIN-SUFFIX,gia.jd.com
-DOMAIN-SUFFIX,gio.ren
-DOMAIN-SUFFIX,giocdn.com
 DOMAIN-SUFFIX,gmossp-sp.jp
 DOMAIN-SUFFIX,go2.global
 DOMAIN-SUFFIX,google-analytics-cn.com
@@ -1018,8 +1018,6 @@ DOMAIN-SUFFIX,gozendata.com
 DOMAIN-SUFFIX,graph-fallback.instagram.com
 DOMAIN-SUFFIX,graph.instagram.com
 DOMAIN-SUFFIX,gromore.pangolin-sdk-toutiao.com
-DOMAIN-SUFFIX,growin.cn
-DOMAIN-SUFFIX,growingio.cn
 DOMAIN-SUFFIX,grs.dbankcloud.com
 DOMAIN-SUFFIX,grs.hicloud.com
 DOMAIN-SUFFIX,gslb.hpplay.cn
@@ -1482,15 +1480,11 @@ DOMAIN-SUFFIX,search5-search-hl.ixigua.com
 DOMAIN-SUFFIX,search5-search.ixigua.com
 DOMAIN-SUFFIX,securemetrics.apple.com
 DOMAIN-SUFFIX,seeds-sina.xycdn.com
-DOMAIN-SUFFIX,segmenthub.com
-DOMAIN-SUFFIX,segmentify.com
 DOMAIN-SUFFIX,sensors-log.dongqiudi.com
 DOMAIN-SUFFIX,sensors.umetrip.com.cn
-DOMAIN-SUFFIX,sentry-cdn.com
 DOMAIN,sentry-ng.g.smailru.net
 DOMAIN-SUFFIX,sentry.d.mi.com
 DOMAIN-SUFFIX,sentry.d.xiaomi.net
-DOMAIN-SUFFIX,sentry.dev
 DOMAIN,sentry.dev-my.games
 DOMAIN,sentry.hetzner.company
 DOMAIN,sentry.iptv.rt.ru
@@ -1541,7 +1535,6 @@ DOMAIN-SUFFIX,stat.dongqiudi.com
 DOMAIN-SUFFIX,stat.m.jd.com
 DOMAIN-SUFFIX,static-s.iqiyi.com
 DOMAIN-SUFFIX,static.ads-twitter.com
-DOMAIN-SUFFIX,static.hotjar.com
 DOMAIN-SUFFIX,static.javhd.com
 DOMAIN-SUFFIX,statichf.shihuocdn.cn
 DOMAIN-SUFFIX,statics.woozooo.com
@@ -1603,6 +1596,7 @@ DOMAIN-SUFFIX,toblog.volceapplog.com
 DOMAIN-SUFFIX,toboads.com
 DOMAIN-SUFFIX,top-fwz1.mail.ru
 DOMAIN,top-staging.mail.ru
+DOMAIN-SUFFIX,tpa-hcdn.iqiyi.com
 DOMAIN-SUFFIX,trace-flow.ru
 DOMAIN-SUFFIX,trace.aqyad.com
 DOMAIN-SUFFIX,trace.qq.com
